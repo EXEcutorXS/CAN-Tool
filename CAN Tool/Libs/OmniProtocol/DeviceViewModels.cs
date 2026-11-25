@@ -229,6 +229,15 @@ namespace OmniProtocol
         [ObservableProperty] public bool cmdAck;
         [ObservableProperty] public bool tempUnitF;         // только отображается - пульт этим не управляет
         [ObservableProperty] public string operatorCode = "";
+        [ObservableProperty] public string reportedSerial = "";
+        [ObservableProperty] public string reportedPuk = "";
+        // Растёт на каждый принятый кадр, даже если строка не изменилась: пустой
+        // ответ (0xFFFFFFFF) иначе не доходит до textbox, PropertyChanged молчит.
+        [ObservableProperty] public int serialReportSeq;
+        [ObservableProperty] public int pukReportSeq;
+
+        // Строка 20, PGN 61/62: текст AT+CGMR.
+        [ObservableProperty] public string simcomRevision = "";
         [ObservableProperty] public int lac = -1;           // -1 = нет данных
         [ObservableProperty] public long cellId = -1;        // -1 = нет данных
 

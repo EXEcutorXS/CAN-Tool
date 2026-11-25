@@ -1104,6 +1104,7 @@
 <v:String x:Key="t_strid_operator_code">Operator code</v:String>
 <v:String x:Key="t_strid_ip_v4">IP address (v4)</v:String>
 <v:String x:Key="t_strid_connection_link">Connection link</v:String>
+<v:String x:Key="t_strid_simcom_fw">SIMCOM revision</v:String>
 <v:String x:Key="t_modem_status">Status</v:String>
 <v:String x:Key="t_modem_registered">Registered</v:String>
 <v:String x:Key="t_modem_roaming">Roaming</v:String>
@@ -1115,6 +1116,7 @@
 <v:String x:Key="t_modem_lac">LAC</v:String>
 <v:String x:Key="t_modem_cell_id">Cell ID</v:String>
 <v:String x:Key="t_modem_temp">Modem temp.</v:String>
+<v:String x:Key="t_modem_revision">Modem revision</v:String>
 <v:String x:Key="t_modem_internet">Internet / MQTT</v:String>
 <v:String x:Key="t_modem_internet_connected">Internet connected</v:String>
 <v:String x:Key="t_modem_mqtt_connected">MQTT connected</v:String>
@@ -1133,6 +1135,10 @@
 <v:String x:Key="b_modem_allow_roaming">Allow roaming</v:String>
 <v:String x:Key="b_modem_fault_report">Fault SMS</v:String>
 <v:String x:Key="b_modem_cmd_ack">Confirm commands</v:String>
+<v:String x:Key="t_modem_serial">Serial number</v:String>
+<v:String x:Key="b_modem_generate">Generate</v:String>
+<v:String x:Key="b_modem_request">Request</v:String>
+<v:String x:Key="b_modem_apply">Apply</v:String>
 <v:String x:Key="t_autoreg_idle">Idle</v:String>
 <v:String x:Key="t_autoreg_busy">In progress...</v:String>
 <v:String x:Key="t_autoreg_done">Done</v:String>

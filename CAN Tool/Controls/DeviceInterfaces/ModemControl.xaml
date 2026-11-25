@@ -32,6 +32,23 @@
             <Button Margin="0,0,10,10" VerticalAlignment="Top" Command="{Binding AutoRegisterCommand}" Content="{DynamicResource b_modem_autoregister}" />
         </StackPanel>
 
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="15,0,15,0">
+            <TextBlock Text="{DynamicResource t_modem_serial}" VerticalAlignment="Center" Margin="0,0,8,10" />
+            <TextBox Width="140" MaxLength="16" VerticalAlignment="Center" Margin="0,0,8,10"
+                     Style="{StaticResource MaterialDesignTextBox}"
+                     Text="{Binding SerialText, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Margin="0,0,8,10" VerticalAlignment="Center" Command="{Binding RequestSerialCommand}" Content="{DynamicResource b_modem_request}" />
+            <TextBlock Text="{Binding ModemParams.ReportedSerial}" VerticalAlignment="Center" Margin="0,0,16,10" Opacity="0.7" />
+            <TextBlock Text="PUK" VerticalAlignment="Center" Margin="0,0,8,10" />
+            <TextBox Width="110" MaxLength="16" VerticalAlignment="Center" Margin="0,0,8,10"
+                     Style="{StaticResource MaterialDesignTextBox}"
+                     Text="{Binding PukText, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Margin="0,0,8,10" VerticalAlignment="Center" Command="{Binding GeneratePukCommand}" Content="{DynamicResource b_modem_generate}" />
+            <Button Margin="0,0,8,10" VerticalAlignment="Center" Command="{Binding RequestPukCommand}" Content="{DynamicResource b_modem_request}" />
+            <TextBlock Text="{Binding ModemParams.ReportedPuk}" VerticalAlignment="Center" Margin="0,0,16,10" Opacity="0.7" />
+            <Button Margin="0,0,10,10" VerticalAlignment="Center" Command="{Binding ApplyIdentityCommand}" Content="{DynamicResource b_modem_apply}" />
+        </StackPanel>
+
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Grid Margin="15">
                 <Grid.ColumnDefinitions>
@@ -55,7 +72,7 @@
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource t_modem_registered}" Margin="0,4,20,4" />
@@ -79,19 +96,23 @@
                         <TextBlock Grid.Row="6" Grid.Column="0" Text="{DynamicResource t_strid_imei}" Margin="0,4,20,4" />
                         <TextBlock Grid.Row="6" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.Imei}" />
 
-                        <TextBlock Grid.Row="7" Grid.Column="0" Text="{DynamicResource t_modem_lac}" Margin="0,4,20,4" />
-                        <TextBlock Grid.Row="7" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.Lac}" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="{DynamicResource t_modem_revision}" Margin="0,4,20,4" />
+                        <TextBlock Grid.Row="7" Grid.Column="1" Margin="0,4,20,4" MaxWidth="280" TextWrapping="Wrap"
+                                   Text="{Binding ModemParams.SimcomRevision}" />
 
-                        <TextBlock Grid.Row="8" Grid.Column="0" Text="{DynamicResource t_modem_cell_id}" Margin="0,4,20,4" />
-                        <TextBlock Grid.Row="8" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.CellId}" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="{DynamicResource t_modem_lac}" Margin="0,4,20,4" />
+                        <TextBlock Grid.Row="8" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.Lac}" />
+
+                        <TextBlock Grid.Row="9" Grid.Column="0" Text="{DynamicResource t_modem_cell_id}" Margin="0,4,20,4" />
+                        <TextBlock Grid.Row="9" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.CellId}" />
 
                         <!-- PGN60 sub0 D[4] - датчик на A1 модема (Library/Ntc), null = не подключён -
                              StringFormat просто не подставляется для null, так что строка пустая. -->
-                        <TextBlock Grid.Row="9" Grid.Column="0" Text="{DynamicResource t_modem_temp}" Margin="0,4,20,4" />
-                        <TextBlock Grid.Row="9" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.ModemTemp, StringFormat={}{0}°C}" />
+                        <TextBlock Grid.Row="10" Grid.Column="0" Text="{DynamicResource t_modem_temp}" Margin="0,4,20,4" />
+                        <TextBlock Grid.Row="10" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.ModemTemp, StringFormat={}{0}°C}" />
 
-                        <TextBlock Grid.Row="10" Grid.Column="0" Text="{DynamicResource t_modem_temp_unit}" Margin="0,4,20,4" />
-                        <TextBlock Grid.Row="10" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.TempUnitF}" />
+                        <TextBlock Grid.Row="11" Grid.Column="0" Text="{DynamicResource t_modem_temp_unit}" Margin="0,4,20,4" />
+                        <TextBlock Grid.Row="11" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.TempUnitF}" />
                     </Grid>
                 </StackPanel>
 

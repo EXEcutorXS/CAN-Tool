@@ -1104,6 +1104,7 @@ t_strid_operator_name	Operator name	Имя оператора	Betreibername
 t_strid_operator_code	Operator code	Код оператора	Betreibercode
 t_strid_ip_v4	IP address (v4)	IP-адрес (v4)	IP-Adresse (v4)
 t_strid_connection_link	Connection link	Ссылка подключения	Verbindungslink
+t_strid_simcom_fw	SIMCOM revision	Ревизия SIMCOM	SIMCOM-Revision
 t_modem_status	Status	Статус	Status
 t_modem_registered	Registered	Зарегистрирован	Registriert
 t_modem_roaming	Roaming	Роуминг	Roaming
@@ -1115,6 +1116,7 @@ t_modem_temp_unit	Temperature unit	Единица температуры	Tempera
 t_modem_lac	LAC	LAC	LAC
 t_modem_cell_id	Cell ID	Cell ID	Cell ID
 t_modem_temp	Modem temp.	Темп. модема	Modem-Temp.
+t_modem_revision	Modem revision	Ревизия модема	Modem-Revision
 t_modem_internet	Internet / MQTT	Интернет / MQTT	Internet / MQTT
 t_modem_internet_connected	Internet connected	Интернет подключен	Internet verbunden
 t_modem_mqtt_connected	MQTT connected	MQTT подключен	MQTT verbunden
@@ -1133,6 +1135,10 @@ b_modem_only_2g	2G only	Только 2G	Nur 2G
 b_modem_allow_roaming	Allow roaming	Разрешить роуминг	Roaming erlauben
 b_modem_fault_report	Fault SMS	SMS при неисправности	Fehler-SMS
 b_modem_cmd_ack	Confirm commands	Подтверждение команд	Befehle bestätigen
+t_modem_serial	Serial number	Серийный номер	Seriennummer
+b_modem_generate	Generate	Сгенерировать	Generieren
+b_modem_request	Request	Запросить	Abfragen
+b_modem_apply	Apply	Применить	Übernehmen
 t_autoreg_idle	Idle	Готово к запуску	Bereit
 t_autoreg_busy	In progress...	Выполняется...	Wird ausgeführt...
 t_autoreg_done	Done	Завершено	Abgeschlossen

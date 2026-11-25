@@ -710,6 +710,20 @@ public partial class Omni : ObservableObject
                         case 4: // статус авторегистрации (см. Modem::AutoRegisterStatus), по изменению
                             mp.AutoRegStatus = m.Data[1];
                             break;
+                        case 6: // серийный номер uint32 и номер сборки uint16, раз в 10 с и по запросу PGN 6
+                            {
+                                uint serial = ((uint)m.Data[1] << 24) | ((uint)m.Data[2] << 16) | ((uint)m.Data[3] << 8) | m.Data[4];
+                                mp.ReportedSerial = serial == 0xFFFFFFFFu ? GetString("t_no_data") : serial.ToString();
+                                mp.SerialReportSeq++;
+                            }
+                            break;
+                        case 8: // PUK, только ответ на запрос, не периодический
+                            {
+                                uint puk = ((uint)m.Data[1] << 24) | ((uint)m.Data[2] << 16) | ((uint)m.Data[3] << 8) | m.Data[4];
+                                mp.ReportedPuk = puk == 0xFFFFFFFFu ? GetString("t_no_data") : puk.ToString("D8");
+                                mp.PukReportSeq++;
+                            }
+                            break;
                         case 2: // код оператора: MCC/MNC как 2 Uint16 big-endian + число цифр
                                 // MNC (2 или 3), раз в 10 сек - см. work.cpp::canBroadcast на
                                 // стороне модема (был 5-байтовый ASCII, поменялось вместе с
@@ -741,7 +755,7 @@ public partial class Omni : ObservableObject
                 }
 
             case 61: // Передача строк - управление (D[0]=1 анонс, D[0]=2 запрос - см. StringTransfer.h)
-                DecodeStringTransferAnnounce(m);
+                DecodeStringTransferAnnounce(senderDevice, m);
                 break;
 
             case 62: // Передача строк - пакет данных (5 байт на кадр)
@@ -967,7 +981,7 @@ public partial class Omni : ObservableObject
     // PGN61 D[0]=1 "анонс" (см. StringTransfer.h): D[2-3]=StringId (LE), D[4-5]=длина в байтах
     // (LE), D[6]=кодировка. Заново обнуляет буфер сборки - анонс всегда предшествует свежей
     // передаче. D[0]=2 "запрос" не несёт данных строки - пропускаем, показывать нечего.
-    private void DecodeStringTransferAnnounce(OmniMessage m)
+    private void DecodeStringTransferAnnounce(DeviceViewModel senderDevice, OmniMessage m)
     {
         if (m.Data[0] != 1) return;
 
@@ -979,6 +993,9 @@ public partial class Omni : ObservableObject
         entry.DeclaredLength = length;
         entry.Buffer = new byte[length];
         entry.Text = "";
+        // Пустая строка пакетов PGN 62 не присылает, так что поле надо записать уже здесь.
+        if (length == 0 && senderDevice.Id.Type == 121)
+            ApplyModemString(senderDevice.ModemParams, stringId, "");
     }
 
     // PGN62 "данные" (см. StringTransfer.h): D[0-1]=StringId (LE), D[2]=номер пакета,
@@ -1008,8 +1025,9 @@ public partial class Omni : ObservableObject
 
         entry.Text = DecodeStringBytes(entry.Buffer, entry.Encoding, entry.DeclaredLength);
 
-        // Id 1-19 - общая таблица параметров модем<->пульт (см. StringId enum в
-        // StringTransfer.h), осмысленна только когда её реально шлёт модем (Id.Type==121) -
+        // Id 1-20 - общая таблица параметров модем<->пульт (см. StringId enum в
+        // StringTransfer.h). 20 - ревизия SIMCOM, текст AT+CGMR. Осмысленна только
+        // когда её реально шлёт модем (Id.Type==121) -
         // раскладываем по конкретным полям ModemViewModel, чтобы страница модема показывала их
         // напрямую, а не только в общем окне "Строки".
         if (senderDevice.Id.Type == 121)
@@ -1033,6 +1051,7 @@ public partial class Omni : ObservableObject
             case 13: mp.LastSmsNum = text; break;
             case 16: mp.OperatorName = text; break;
             case 19: mp.ConnectionLink = text; break;
+            case 20: mp.SimcomRevision = string.IsNullOrEmpty(text) ? GetString("t_no_data") : text; break;
         }
     }
 
