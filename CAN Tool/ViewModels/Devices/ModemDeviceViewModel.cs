@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -28,6 +29,7 @@ namespace OmniProtocol
 
         [ObservableProperty] private string serialText = "";
         [ObservableProperty] private string pukText = "";
+        [ObservableProperty] private string ussdRequest = "";
 
         public void ToggleOnlySmsMode() => SendSettingFlag(0, !ModemParams.OnlySmsMode);
         public void ToggleFaultReport() => SendSettingFlag(2, !ModemParams.FaultReport);
@@ -74,8 +76,8 @@ namespace OmniProtocol
         [RelayCommand]
         private void AutoRegister() => ExecuteCommand(30);
 
-        // Пустые серийный номер и PUK. Серийник — PGN 60 пакет 6 (D[1..4]),
-        // сборку не трогаем (D[5..6] = 0xFFFF). PUK — PGN 1 команда 32, uint32 в D[2..5].
+        // Пустые серийный номер и мастер-PIN. Серийник — PGN 60 пакет 6 (D[1..4]),
+        // сборку не трогаем (D[5..6] = 0xFFFF). Мастер-PIN — PGN 1 команда 32, uint32 в D[2..5].
         [RelayCommand]
         private void GeneratePuk() => PukText = Random.Shared.Next(0, 100_000_000).ToString("D8");
 
@@ -126,6 +128,39 @@ namespace OmniProtocol
 
             if (PukText != null && PukText.Length == 8 && uint.TryParse(PukText, out uint puk))
                 ExecuteCommand(32, (byte)(puk >> 24), (byte)(puk >> 16), (byte)(puk >> 8), (byte)puk);
+        }
+
+        // Строка 21: код USSD. Модем выполняет его и отвечает строкой 22.
+        [RelayCommand]
+        private void SendUssd()
+        {
+            var text = (UssdRequest ?? "").Trim();
+            if (text.Length == 0) return;
+            var bytes = Encoding.ASCII.GetBytes(text);
+            if (bytes.Length > 31) return;
+
+            const int id = 21;
+            Transmit(new OmniMessage
+            {
+                Pgn = 61,
+                ReceiverId = Id,
+                Data = new byte[]
+                {
+                    1, 0xFF,
+                    (byte)id, (byte)(id >> 8),
+                    (byte)bytes.Length, (byte)(bytes.Length >> 8),
+                    0, 0xFF
+                }
+            }.ToCanMessage());
+
+            int packets = (bytes.Length + 4) / 5;
+            for (int p = 0; p < packets; p++)
+            {
+                var data = new byte[] { (byte)id, (byte)(id >> 8), (byte)p, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+                for (int i = 0; i < 5 && p * 5 + i < bytes.Length; i++)
+                    data[3 + i] = bytes[p * 5 + i];
+                Transmit(new OmniMessage { Pgn = 62, ReceiverId = Id, Data = data }.ToCanMessage());
+            }
         }
     }
 }

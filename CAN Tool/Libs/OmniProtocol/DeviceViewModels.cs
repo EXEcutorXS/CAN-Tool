@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading;
@@ -236,8 +237,9 @@ namespace OmniProtocol
         [ObservableProperty] public int serialReportSeq;
         [ObservableProperty] public int pukReportSeq;
 
-        // Строка 20, PGN 61/62: текст AT+CGMR.
+        // Строка 20, PGN 61/62: текст AT+CGMR. Строка 22: ответ USSD.
         [ObservableProperty] public string simcomRevision = "";
+        [ObservableProperty] public string ussdResponse = "";
         [ObservableProperty] public int lac = -1;           // -1 = нет данных
         [ObservableProperty] public long cellId = -1;        // -1 = нет данных
 
@@ -289,11 +291,79 @@ namespace OmniProtocol
         [ObservableProperty] public string operatorName = "";
         [ObservableProperty] public string lastSmsText = "";
         [ObservableProperty] public string lastSmsNum = "";
+
+        // Журнал принятых SMS. Модем хранит и периодически повторяет только последнее,
+        // поэтому новая строка добавляется, когда текст (id 12) и номер (id 13) оба
+        // дособрались в одном коротком окне — так приходит свежее SMS. Повтор той же
+        // пары раз в две секунды в окно не попадает. Первая увиденная пара пишется сразу,
+        // чтобы уже лежащее в модеме SMS тоже появилось в журнале.
+        public ObservableCollection<ModemSmsEntry> SmsLog { get; } = new();
+        bool smsSeenText, smsSeenNum, smsSeeded, smsTextFresh, smsNumFresh;
+        string smsPendingText = "", smsPendingNum = "";
+        DateTime smsTextAt, smsNumAt;
+
+        public void NoteSms(bool isText, string text, bool complete)
+        {
+            text ??= "";
+            if (isText) LastSmsText = text;
+            else LastSmsNum = text;
+            if (!complete) return;
+
+            var now = DateTime.UtcNow;
+            if (isText)
+            {
+                smsPendingText = text;
+                smsTextAt = now;
+                smsTextFresh = true;
+                smsSeenText = true;
+            }
+            else
+            {
+                smsPendingNum = text;
+                smsNumAt = now;
+                smsNumFresh = true;
+                smsSeenNum = true;
+            }
+
+            if (!smsSeenText || !smsSeenNum) return;
+
+            var together = (smsTextAt - smsNumAt).Duration() <= TimeSpan.FromMilliseconds(1500);
+            if (!smsSeeded)
+            {
+                smsSeeded = true;
+                if (smsPendingText.Length > 0) AppendSms();
+                smsTextFresh = smsNumFresh = false;
+                return;
+            }
+            if (!together || !smsTextFresh || !smsNumFresh) return;
+            smsTextFresh = smsNumFresh = false;
+            if (smsPendingText.Length == 0) return;
+            AppendSms();
+        }
+
+        void AppendSms()
+        {
+            SmsLog.Insert(0, new ModemSmsEntry
+            {
+                Time = DateTime.Now,
+                Number = smsPendingNum,
+                Text = smsPendingText,
+            });
+            while (SmsLog.Count > 200) SmsLog.RemoveAt(SmsLog.Count - 1);
+        }
         [ObservableProperty] public string internetCheckUrl = "";
         [ObservableProperty] public string mqttBroker = "";
         [ObservableProperty] public string mqttLogin = "";
         [ObservableProperty] public string mqttPassword = "";
         [ObservableProperty] public string connectionLink = "";
+    }
+
+    public class ModemSmsEntry
+    {
+        public DateTime Time { get; init; }
+        public string TimeText => Time.ToString("HH:mm:ss");
+        public string Number { get; init; }
+        public string Text { get; init; }
     }
 
     public partial class ACPanelViewModel : ObservableObject

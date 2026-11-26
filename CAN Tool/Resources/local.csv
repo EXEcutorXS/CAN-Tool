@@ -1105,6 +1105,9 @@ t_strid_operator_code	Operator code	Код оператора	Betreibercode
 t_strid_ip_v4	IP address (v4)	IP-адрес (v4)	IP-Adresse (v4)
 t_strid_connection_link	Connection link	Ссылка подключения	Verbindungslink
 t_strid_simcom_fw	SIMCOM revision	Ревизия SIMCOM	SIMCOM-Revision
+t_strid_ussd_request	USSD request	USSD-запрос	USSD-Anfrage
+t_strid_ussd_response	USSD response	USSD-ответ	USSD-Antwort
+b_modem_send	Send	Отправить	Senden
 t_modem_status	Status	Статус	Status
 t_modem_registered	Registered	Зарегистрирован	Registriert
 t_modem_roaming	Roaming	Роуминг	Roaming
@@ -1127,6 +1130,8 @@ t_modem_password	Password	Пароль	Passwort
 t_modem_connection_link	Connection link	Ссылка подключения	Verbindungslink
 b_modem_autoregister	Auto-register	Автоматическая регистрация	Automatische Registrierung
 t_modem_last_sms	Last SMS	Последнее SMS	Letzte SMS
+t_modem_sms_log	SMS log	Журнал SMS	SMS-Protokoll
+t_modem_sms_time	Time	Время	Zeit
 t_modem_last_sms_num	Number	Номер	Nummer
 t_modem_last_sms_text	Text	Текст	Text
 t_modem_settings	Settings	Настройки	Einstellungen
@@ -1136,6 +1141,7 @@ b_modem_allow_roaming	Allow roaming	Разрешить роуминг	Roaming er
 b_modem_fault_report	Fault SMS	SMS при неисправности	Fehler-SMS
 b_modem_cmd_ack	Confirm commands	Подтверждение команд	Befehle bestätigen
 t_modem_serial	Serial number	Серийный номер	Seriennummer
+t_modem_master_pin	Master PIN	Мастер-PIN	Master-PIN
 b_modem_generate	Generate	Сгенерировать	Generieren
 b_modem_request	Request	Запросить	Abfragen
 b_modem_apply	Apply	Применить	Übernehmen

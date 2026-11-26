@@ -39,7 +39,7 @@
                      Text="{Binding SerialText, UpdateSourceTrigger=PropertyChanged}" />
             <Button Margin="0,0,8,10" VerticalAlignment="Center" Command="{Binding RequestSerialCommand}" Content="{DynamicResource b_modem_request}" />
             <TextBlock Text="{Binding ModemParams.ReportedSerial}" VerticalAlignment="Center" Margin="0,0,16,10" Opacity="0.7" />
-            <TextBlock Text="PUK" VerticalAlignment="Center" Margin="0,0,8,10" />
+            <TextBlock Text="{DynamicResource t_modem_master_pin}" VerticalAlignment="Center" Margin="0,0,8,10" />
             <TextBox Width="110" MaxLength="16" VerticalAlignment="Center" Margin="0,0,8,10"
                      Style="{StaticResource MaterialDesignTextBox}"
                      Text="{Binding PukText, UpdateSourceTrigger=PropertyChanged}" />
@@ -48,6 +48,28 @@
             <TextBlock Text="{Binding ModemParams.ReportedPuk}" VerticalAlignment="Center" Margin="0,0,16,10" Opacity="0.7" />
             <Button Margin="0,0,10,10" VerticalAlignment="Center" Command="{Binding ApplyIdentityCommand}" Content="{DynamicResource b_modem_apply}" />
         </StackPanel>
+
+        <Grid DockPanel.Dock="Top" Margin="15,0,15,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource t_strid_ussd_request}" VerticalAlignment="Center" Margin="0,0,8,10" />
+            <TextBox Grid.Row="0" Grid.Column="1" MaxLength="31" VerticalAlignment="Center" Margin="0,0,8,10"
+                     Style="{StaticResource MaterialDesignTextBox}"
+                     Text="{Binding UssdRequest, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Grid.Row="0" Grid.Column="2" Margin="0,0,8,10" VerticalAlignment="Center"
+                    Command="{Binding SendUssdCommand}" Content="{DynamicResource b_modem_send}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource t_strid_ussd_response}" VerticalAlignment="Top" Margin="0,4,8,10" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,4,0,10" TextWrapping="Wrap"
+                       Text="{Binding ModemParams.UssdResponse}" />
+        </Grid>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Grid Margin="15">
@@ -162,22 +184,35 @@
 
                     <Separator Margin="0,15" />
 
-                    <TextBlock Text="{DynamicResource t_modem_last_sms}" FontSize="16" Opacity="0.8" Margin="0,0,0,10" />
-                    <Grid>
+                    <TextBlock Text="{DynamicResource t_modem_sms_log}" FontSize="16" Opacity="0.8" Margin="0,0,0,10" />
+                    <Grid Margin="0,0,0,4">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="140" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource t_modem_last_sms_num}" Margin="0,4,20,4" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.LastSmsNum}" />
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource t_modem_last_sms_text}" Margin="0,4,20,4" VerticalAlignment="Top" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,20,4" Text="{Binding ModemParams.LastSmsText}" TextWrapping="Wrap" />
+                        <TextBlock Opacity="0.6" Text="{DynamicResource t_modem_sms_time}" />
+                        <TextBlock Grid.Column="1" Opacity="0.6" Text="{DynamicResource t_modem_last_sms_num}" />
+                        <TextBlock Grid.Column="2" Opacity="0.6" Text="{DynamicResource t_modem_last_sms_text}" />
                     </Grid>
+                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding ModemParams.SmsLog}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Opacity="0.7" Text="{Binding TimeText}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Number}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </StackPanel>
             </Grid>
         </ScrollViewer>

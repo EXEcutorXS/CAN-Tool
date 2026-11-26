@@ -1105,6 +1105,9 @@
 <v:String x:Key="t_strid_ip_v4">IP address (v4)</v:String>
 <v:String x:Key="t_strid_connection_link">Connection link</v:String>
 <v:String x:Key="t_strid_simcom_fw">SIMCOM revision</v:String>
+<v:String x:Key="t_strid_ussd_request">USSD request</v:String>
+<v:String x:Key="t_strid_ussd_response">USSD response</v:String>
+<v:String x:Key="b_modem_send">Send</v:String>
 <v:String x:Key="t_modem_status">Status</v:String>
 <v:String x:Key="t_modem_registered">Registered</v:String>
 <v:String x:Key="t_modem_roaming">Roaming</v:String>
@@ -1127,6 +1130,8 @@
 <v:String x:Key="t_modem_connection_link">Connection link</v:String>
 <v:String x:Key="b_modem_autoregister">Auto-register</v:String>
 <v:String x:Key="t_modem_last_sms">Last SMS</v:String>
+<v:String x:Key="t_modem_sms_log">SMS log</v:String>
+<v:String x:Key="t_modem_sms_time">Time</v:String>
 <v:String x:Key="t_modem_last_sms_num">Number</v:String>
 <v:String x:Key="t_modem_last_sms_text">Text</v:String>
 <v:String x:Key="t_modem_settings">Settings</v:String>
@@ -1136,6 +1141,7 @@
 <v:String x:Key="b_modem_fault_report">Fault SMS</v:String>
 <v:String x:Key="b_modem_cmd_ack">Confirm commands</v:String>
 <v:String x:Key="t_modem_serial">Serial number</v:String>
+<v:String x:Key="t_modem_master_pin">Master PIN</v:String>
 <v:String x:Key="b_modem_generate">Generate</v:String>
 <v:String x:Key="b_modem_request">Request</v:String>
 <v:String x:Key="b_modem_apply">Apply</v:String>

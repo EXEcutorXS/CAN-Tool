@@ -717,7 +717,7 @@ public partial class Omni : ObservableObject
                                 mp.SerialReportSeq++;
                             }
                             break;
-                        case 8: // PUK, только ответ на запрос, не периодический
+                        case 8: // мастер-PIN, только ответ на запрос, не периодический
                             {
                                 uint puk = ((uint)m.Data[1] << 24) | ((uint)m.Data[2] << 16) | ((uint)m.Data[3] << 8) | m.Data[4];
                                 mp.ReportedPuk = puk == 0xFFFFFFFFu ? GetString("t_no_data") : puk.ToString("D8");
@@ -995,7 +995,7 @@ public partial class Omni : ObservableObject
         entry.Text = "";
         // Пустая строка пакетов PGN 62 не присылает, так что поле надо записать уже здесь.
         if (length == 0 && senderDevice.Id.Type == 121)
-            ApplyModemString(senderDevice.ModemParams, stringId, "");
+            ApplyModemString(senderDevice.ModemParams, stringId, "", true);
     }
 
     // PGN62 "данные" (см. StringTransfer.h): D[0-1]=StringId (LE), D[2]=номер пакета,
@@ -1030,15 +1030,17 @@ public partial class Omni : ObservableObject
         // когда её реально шлёт модем (Id.Type==121) -
         // раскладываем по конкретным полям ModemViewModel, чтобы страница модема показывала их
         // напрямую, а не только в общем окне "Строки".
+        var received = entry.DeclaredLength >= 0 ? Math.Min(offset + 5, entry.DeclaredLength) : offset + 5;
+        var complete = entry.DeclaredLength >= 0 && received >= entry.DeclaredLength;
         if (senderDevice.Id.Type == 121)
-            ApplyModemString(senderDevice.ModemParams, stringId, entry.Text);
+            ApplyModemString(senderDevice.ModemParams, stringId, entry.Text, complete);
     }
 
     // См. StringId enum в C:\source\...\User\Can\StringTransfer.h - держать номера синхронно.
     // Только то, что реально показывают экраны ПУ28 (ModemInfo.cpp/ModemInternetInfo.cpp) - PIN
     // и телефоны (id 2-7) настраиваются по SMS, на этих экранах не отображаются, поэтому здесь
     // не разложены (видны как есть в общем окне "Строки").
-    private static void ApplyModemString(ModemViewModel mp, int stringId, string text)
+    private static void ApplyModemString(ModemViewModel mp, int stringId, string text, bool complete = false)
     {
         switch (stringId)
         {
@@ -1047,11 +1049,12 @@ public partial class Omni : ObservableObject
             case 9: mp.MqttBroker = text; break;
             case 10: mp.MqttLogin = text; break;
             case 11: mp.MqttPassword = text; break;
-            case 12: mp.LastSmsText = text; break;
-            case 13: mp.LastSmsNum = text; break;
+            case 12: mp.NoteSms(true, text, complete); break;
+            case 13: mp.NoteSms(false, text, complete); break;
             case 16: mp.OperatorName = text; break;
             case 19: mp.ConnectionLink = text; break;
             case 20: mp.SimcomRevision = string.IsNullOrEmpty(text) ? GetString("t_no_data") : text; break;
+            case 22: mp.UssdResponse = string.IsNullOrEmpty(text) ? GetString("t_no_data") : text; break;
         }
     }
 

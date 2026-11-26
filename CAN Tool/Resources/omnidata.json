@@ -3668,6 +3668,8 @@
     { "id": 17, "name": "t_strid_operator_code" },
     { "id": 18, "name": "t_strid_ip_v4" },
     { "id": 19, "name": "t_strid_connection_link" },
-    { "id": 20, "name": "t_strid_simcom_fw" }
+    { "id": 20, "name": "t_strid_simcom_fw" },
+    { "id": 21, "name": "t_strid_ussd_request" },
+    { "id": 22, "name": "t_strid_ussd_response" }
   ]
 }
