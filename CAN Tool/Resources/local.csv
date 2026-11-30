@@ -379,7 +379,12 @@ par_148	Power limitation for heater 6	Ограничение мощности д
 par_149	Power limitation for heater 7	Ограничение мощности для подогревателя №7	Leistungsbegrenzung Heizgerät 7
 par_150	Daily time correction	Дневная коррекция часов	Tägliche Zeitkorrektur
 par_151	Storage mode zone temp setpoint	Температура зон в режиме хранения	Zonentemperatur im Lagermodus
-			
+par_152	Temp sensor for Zone 1	Датчик температуры для зоны №1	Temperatursensor für Zone 1
+par_153	Temp sensor for Zone 2	Датчик температуры для зоны №2	Temperatursensor für Zone 2
+par_154	Temp sensor for Zone 3	Датчик температуры для зоны №3	Temperatursensor für Zone 3
+par_155	Temp sensor for Zone 4	Датчик температуры для зоны №4	Temperatursensor für Zone 4
+par_156	Temp sensor for Zone 5	Датчик температуры для зоны №5	Temperatursensor für Zone 5
+
 par_400	RV_LOAD_MODE_0	Режим работы доп. нагрузки 0	RV_LOAD_MODE_0
 par_401	RV_LOAD_MODE_1	Режим работы доп. нагрузки 1	RV_LOAD_MODE_1
 par_402	RV_LOAD_MODE_2	Режим работы доп. нагрузки 2	RV_LOAD_MODE_2

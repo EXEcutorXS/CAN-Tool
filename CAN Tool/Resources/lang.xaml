@@ -379,6 +379,11 @@
 <v:String x:Key="par_149">Power limitation for heater 7</v:String>
 <v:String x:Key="par_150">Daily time correction</v:String>
 <v:String x:Key="par_151">Storage mode zone temp setpoint</v:String>
+<v:String x:Key="par_152">Temp sensor for Zone 1</v:String>
+<v:String x:Key="par_153">Temp sensor for Zone 2</v:String>
+<v:String x:Key="par_154">Temp sensor for Zone 3</v:String>
+<v:String x:Key="par_155">Temp sensor for Zone 4</v:String>
+<v:String x:Key="par_156">Temp sensor for Zone 5</v:String>
 
 <v:String x:Key="par_400">RV_LOAD_MODE_0</v:String>
 <v:String x:Key="par_401">RV_LOAD_MODE_1</v:String>
