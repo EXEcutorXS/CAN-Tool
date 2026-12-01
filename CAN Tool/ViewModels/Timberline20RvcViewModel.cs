@@ -193,6 +193,11 @@ namespace CAN_Tool.ViewModels
                             if (EnginePreheatDuration > 1450) EnginePreheatDuration = 1450;
                         }
                         if ((D[6] & 3) != 3) EcoMode = (D[6] & 3) == 1;   // байт 6, биты 0-1: кнопка ЭКО (11b - нет данных, старая прошивка HCU)
+                        {
+                            int water = (D[6] >> 2) & 3;                   // биты 2-3: ручной разбор воды, 11b - режим выключен
+                            ManualWaterAvailable = water != 3;
+                            if (ManualWaterAvailable) ManualWater = water == 1;
+                        }
                         break;
                     case 0xA9:
                         if ((D[1] & 3) != 3) DomesticWater = (D[1] & 3) != 0;
@@ -688,6 +693,18 @@ namespace CAN_Tool.ViewModels
             NeedToTransmit?.Invoke(this, new NeedToTransmitEventArgs() { msgToTransmit = msg.ToCanMessage() });
         }
 
+        // Ручной разбор воды: 0xA7, байт 6 биты 2-3. Биты 0-1 остаются 11b, чтобы не трогать ЭКО.
+        public void ToggleManualWater()
+        {
+            RvcMessage msg = new();
+            msg.Dgn = (int)(0xEF00 + SaToRequest);
+            msg.Priority = 6;
+            msg.Data[0] = 0xA7;
+            msg.Data[6] = (byte)(0xF3 | ((ManualWater ? 0 : 1) << 2));
+
+            NeedToTransmit?.Invoke(this, new NeedToTransmitEventArgs() { msgToTransmit = msg.ToCanMessage() });
+        }
+
 
         public void SetDayStart(int hours, int minutes)
         {
@@ -889,6 +906,12 @@ namespace CAN_Tool.ViewModels
 
         private bool ecoMode;
         public bool EcoMode { set => SetProperty(ref ecoMode, value); get => ecoMode; }
+
+        private bool manualWater;
+        public bool ManualWater { set => SetProperty(ref manualWater, value); get => manualWater; }
+
+        private bool manualWaterAvailable;
+        public bool ManualWaterAvailable { set => SetProperty(ref manualWaterAvailable, value); get => manualWaterAvailable; }
 
         private bool underfloorHeatingEnabled;
         public bool UnderfloorHeatingEnabled { set => SetProperty(ref underfloorHeatingEnabled, value); get => underfloorHeatingEnabled; }
