@@ -816,7 +816,8 @@ namespace OmniProtocol
 
         // Проверяет выбранный hex-файл перед тем, как разрешить его грузить в fragments.
         // Первые 2 байта версии из имени файла (тип изделия и подтип/вариант) должны совпадать
-        // с версией реально работавшего ПО. Источник этой версии:
+        // с первыми 2 байтами версии реально работавшего ПО (не с EffectiveType: на странице
+        // загрузчика он всегда 123). Источник этой версии:
         //  - если мы ещё не в загрузчике - текущая живая Firmware (это устройство и есть то
         //    самое изделие);
         //  - если уже в загрузчике - в первую очередь тоже живая Firmware: сам загрузчик знает
@@ -853,11 +854,23 @@ namespace OmniProtocol
             var curVersion = CurrentKnownVersion;
             if (!IsKnownVersion(curVersion)) return true; // версия устройства пока неизвестна
 
-            // Тип сверяем по EffectiveType, а не по curVersion[0] напрямую - у переклассифи-
-            // цированного legacy MBC-2 (см. ConfirmMbc2Identity) curVersion[0] всё ещё честно
-            // репортует 126 (это версия, которую реально прислало устройство), а ожидать нужно
-            // файл прошивки MBC-2 (125.x.x.x).
-            if (EffectiveType == hexVersion[0] && curVersion[1] == hexVersion[1]) return true;
+            // Первые две цифры версии - тип изделия и подтип. Их и сравниваем с файлом.
+            // EffectiveType здесь брать нельзя: на странице загрузчика он всегда 123, хотя
+            // CurrentKnownVersion - это версия основной программы (125.0.0.31 и т.п.), и
+            // диалог показывает именно её. Иначе совпадающие 125.0 против 125.0 ошибочно
+            // считаются разными типами.
+            //
+            // Исключение - legacy MBC-2 (см. ConfirmMbc2Identity): в версии у него до сих пор
+            // зашито 126, а реальный тип изделия уже 125, и файл нужен именно 125.x. На
+            // странице загрузчика этот тип лежит в PendingBootloaderOriginType (EffectiveType
+            // там - 123).
+            var typeMatches = curVersion[0] == hexVersion[0];
+            if (!typeMatches && curVersion[0] == 126 && hexVersion[0] == VulnerableMbcDeviceType)
+            {
+                int? realType = this is BootloaderDeviceViewModel ? PendingBootloaderOriginType : EffectiveType;
+                typeMatches = realType == VulnerableMbcDeviceType;
+            }
+            if (typeMatches && curVersion[1] == hexVersion[1]) return true;
 
             var curStr = string.Join(".", curVersion);
             var hexStr = string.Join(".", hexVersion);
