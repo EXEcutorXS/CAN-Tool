@@ -23,6 +23,14 @@ namespace OmniProtocol
     {
         public DeviceViewModel(DeviceId newId)
         {
+            // Шапка (DeviceHeaderControl) биндится на сам список Firmware/Serial/BootFirmware
+            // через конвертер. Замена Firmware[i] поднимает ListChanged, но не PropertyChanged
+            // свойства, и TextBlock остаётся со старым текстом, пока экран не пересоздадут
+            // (выбор другого устройства и возврат).
+            Firmware.ListChanged += OnVersionListChanged;
+            BootFirmware.ListChanged += OnVersionListChanged;
+            Serial.ListChanged += OnVersionListChanged;
+
             Id = new DeviceId(newId.Type, newId.Address);
             LogStart();
 
@@ -78,6 +86,23 @@ namespace OmniProtocol
         [ObservableProperty] public BindingList<int> serial = new() { 0, 0, 0 };
         [ObservableProperty] public BindingList<int> firmware = new() { 0, 0, 0, 0 };
         [ObservableProperty] public BindingList<int> bootFirmware = new() { 0, 0, 0, 0 };
+
+        partial void OnSerialChanged(BindingList<int> oldValue, BindingList<int> newValue) => ResubscribeVersionList(oldValue, newValue);
+        partial void OnFirmwareChanged(BindingList<int> oldValue, BindingList<int> newValue) => ResubscribeVersionList(oldValue, newValue);
+        partial void OnBootFirmwareChanged(BindingList<int> oldValue, BindingList<int> newValue) => ResubscribeVersionList(oldValue, newValue);
+
+        private void ResubscribeVersionList(BindingList<int> oldValue, BindingList<int> newValue)
+        {
+            if (oldValue != null) oldValue.ListChanged -= OnVersionListChanged;
+            if (newValue != null) newValue.ListChanged += OnVersionListChanged;
+        }
+
+        private void OnVersionListChanged(object sender, ListChangedEventArgs e)
+        {
+            if (ReferenceEquals(sender, Firmware)) OnPropertyChanged(nameof(Firmware));
+            else if (ReferenceEquals(sender, BootFirmware)) OnPropertyChanged(nameof(BootFirmware));
+            else if (ReferenceEquals(sender, Serial)) OnPropertyChanged(nameof(Serial));
+        }
 
         // ── Прошивка с сервера (multihot.online, см. Libs/OnlineFirmwareService.cs) ──
         // Тип, по которому запрашивается список версий: обычно это EffectiveType устройства, но
